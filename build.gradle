@@ -1,0 +1,86 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+group = 'analyzer'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+}
+
+// Библиотека JavaFX для графического интерфейса
+javafx {
+    version = '21.0.13.1'
+    modules = ['javafx.controls']
+}
+
+dependencies {
+    // Apache POI: чтение файлов Word (.docx и старого .doc)
+    implementation 'org.apache.poi:poi-ooxml:5.5.1'
+    implementation 'org.apache.poi:poi-scratchpad:5.5.1'
+
+    // Log4j: логирование в консоль и в файл
+    implementation 'org.apache.logging.log4j:log4j-core:2.26.1'
+
+    implementation 'org.apache.commons:commons-lang3:3.22.0'
+
+    // JUnit: модульные тесты
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+application {
+    mainClass = 'analyzer.Main'
+}
+
+test {
+    systemProperty 'user.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+    }
+}
+
+// Документация JavaDoc: включаются все методы, в том числе закрытые (private)
+javadoc {
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+// Сборка одного jar-файла, в который входят все библиотеки
+jar {
+    archiveBaseName = 'TopicAnalyzer'
+    manifest {
+        attributes('Main-Class': 'analyzer.Main', 'Multi-Release': 'true',
+                'Enable-Native-Access': 'ALL-UNNAMED')
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
+}
+
+processResources {
+    from('dictionaries') { into 'dictionaries' }
+}
+
+tasks.register('listRuntime') {
+    doLast {
+        configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.each {
+            println "LIB " + it.moduleVersion.id
+        }
+    }
+}

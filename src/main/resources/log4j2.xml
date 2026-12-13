@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <!-- В консоль без стека исключения (он пишется только в файл) -->
+            <PatternLayout pattern="%d{HH:mm:ss} %-5level %c{1} - %msg%n" alwaysWriteExceptions="false"
+                           charset="${sys:stdout.encoding:-UTF-8}"/>
+        </Console>
+        <RollingFile name="File" fileName="${sys:user.home}/TopicAnalyzer/logs/app.log"
+                     filePattern="${sys:user.home}/TopicAnalyzer/logs/app-%i.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} %-5level %c{1} - %msg%n" charset="UTF-8"/>
+            <Policies><SizeBasedTriggeringPolicy size="1 MB"/></Policies>
+            <DefaultRolloverStrategy max="5"/>
+        </RollingFile>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <!-- В консоль только предупреждения и ошибки, в файл - всё -->
+            <AppenderRef ref="Console" level="warn"/>
+            <AppenderRef ref="File"/>
+        </Root>
+    </Loggers>
+</Configuration>
